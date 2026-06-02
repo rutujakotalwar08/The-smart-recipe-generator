@@ -1,0 +1,19 @@
+{
+  "name": "smart-recipe-generator",
+  "version": "1.0.0",
+  "description": "A full-stack web application that generates personalized recipes using AI, with disease-based recommendations, ingredient substitution, nutrition tracking, and YouTube integration.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "axios": "^1.16.1",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1"
+  }
+}

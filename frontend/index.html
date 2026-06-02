@@ -1,0 +1,2568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Smart Recipe Generator | AI-Powered Cooking Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF4D2E;
+            --primary-dark: #E6391A;
+            --primary-light: #FF6B4A;
+            --secondary: #2D3436;
+            --accent: #00B4D8;
+            --success: #2ECC71;
+            --warning: #F39C12;
+            --danger: #E74C3C;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --gradient-1: linear-gradient(135deg, #FF4D2E, #FF9068);
+            --gradient-2: linear-gradient(135deg, #667eea, #764ba2);
+            --gradient-3: linear-gradient(135deg, #f093fb, #f5576c);
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 20px rgba(0,0,0,0.12);
+            --shadow-lg: 0 8px 30px rgba(0,0,0,0.15);
+            --shadow-xl: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e2e;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --card-bg: rgba(30, 30, 46, 0.95);
+            --border-color: rgba(255,255,255,0.1);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --text-primary: #1a1a2e;
+            --text-secondary: #4a5568;
+            --card-bg: rgba(255,255,255,0.95);
+            --border-color: rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Effects */
+        .glass, .glass-nav {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        [data-theme="light"] .glass,
+        [data-theme="light"] .glass-nav {
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: var(--shadow-md);
+        }
+
+        [data-theme="dark"] .glass,
+        [data-theme="dark"] .glass-nav {
+            background: rgba(18, 18, 24, 0.9);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1rem 0;
+            transition: all 0.3s;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+        }
+
+        .navbar.scrolled {
+            padding: 0.5rem 0;
+            box-shadow: var(--shadow-md);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .logo i {
+            color: var(--primary);
+            margin-right: 0.5rem;
+        }
+
+        .logo .highlight {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 500;
+            transition: all 0.3s;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        /* Buttons */
+        .btn-outline, .btn-primary, .btn-danger {
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-size: 0.9rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: var(--gradient-1);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 77, 46, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 77, 46, 0.4);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            background: var(--gradient-1);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.1)" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,165.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+            background-size: cover;
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            padding: 2rem;
+            animation: fadeInUp 1s ease;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 2rem;
+        }
+
+        /* Sections */
+        .section {
+            padding: 4rem 2rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: var(--gradient-1);
+            border-radius: 3px;
+        }
+
+        /* Recipe Cards Grid */
+        .recipes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .recipe-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            animation: fadeInUp 0.6s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .recipe-card-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .recipe-card-content {
+            padding: 1.5rem;
+        }
+
+        .recipe-card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .recipe-card-meta {
+            display: flex;
+            gap: 1rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .recipe-card-meta i {
+            margin-right: 0.3rem;
+        }
+
+        .rating {
+            color: #ffc107;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Categories Grid */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .category-card {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 20px;
+            background: var(--card-bg);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            background: var(--gradient-1);
+            color: white;
+        }
+
+        .category-card i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Disease Cards */
+        .disease-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .disease-card {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 20px;
+            background: var(--card-bg);
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid var(--primary);
+        }
+
+        .disease-card:hover {
+            transform: translateY(-5px);
+            background: var(--primary);
+            color: white;
+        }
+
+        /* AI Generator Form */
+        .ai-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 77, 46, 0.1);
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            position: relative;
+            background: var(--card-bg);
+            margin: 5% auto;
+            padding: 2rem;
+            width: 90%;
+            max-width: 900px;
+            border-radius: 30px;
+            animation: slideIn 0.3s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-large {
+            max-width: 900px;
+        }
+
+        .close {
+            position: absolute;
+            right: 1.5rem;
+            top: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .close:hover {
+            color: var(--primary);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            z-index: 3000;
+            animation: slideInRight 0.3s ease;
+            border-left: 4px solid var(--primary);
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            z-index: 1000;
+        }
+
+        .theme-toggle-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            box-shadow: var(--shadow-md);
+        }
+
+        .theme-toggle-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 2rem 1rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-section h4 {
+            margin-bottom: 1rem;
+        }
+
+        .footer-section a {
+            color: #ccc;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: var(--primary);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-links a {
+            font-size: 1.2rem;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: var(--card-bg);
+                flex-direction: column;
+                padding: 1rem;
+                gap: 1rem;
+            }
+            
+            .nav-links.active {
+                display: flex;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+                font-size: 1.5rem;
+                cursor: pointer;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .recipes-grid {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+            
+            .filter-bar {
+                flex-direction: column;
+            }
+            
+            .filter-group {
+                width: 100%;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+                padding: 1rem;
+            }
+        }
+
+        /* Loading Skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, var(--gray) 25%, var(--text-secondary) 50%, var(--gray) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 10px;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* User Menu */
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Ingredient Tags */
+        .ingredient-tag {
+            display: inline-block;
+            background: var(--primary-light);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin: 0.2rem;
+        }
+
+        /* Chatbot Styles */
+        .chatbot-widget {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 10000;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .chatbot-toggle {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #FF4D2E, #FF9068);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(255, 77, 46, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .chatbot-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(255, 77, 46, 0.6);
+        }
+
+        .chatbot-toggle i {
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        .chatbot-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #2ECC71;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 20px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .chatbot-container {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 380px;
+            height: 550px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: scale(0);
+            transform-origin: bottom right;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+        }
+
+        .chatbot-container.open {
+            transform: scale(1);
+        }
+
+        .chatbot-header {
+            background: linear-gradient(135deg, #FF4D2E, #FF9068);
+            padding: 1rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-header-info {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .chatbot-header-info i {
+            font-size: 1.5rem;
+        }
+
+        .chatbot-header-info h4 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .chatbot-header-info p {
+            margin: 0;
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+
+        .chatbot-close {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .chatbot-close:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(90deg);
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .chatbot-messages::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .chatbot-messages::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+            border-radius: 10px;
+        }
+
+        .chatbot-messages::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .message {
+            display: flex;
+            gap: 0.8rem;
+            animation: slideInMessage 0.3s ease;
+        }
+
+        @keyframes slideInMessage {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #FF4D2E, #FF9068);
+            color: white;
+            border-radius: 20px 20px 5px 20px;
+        }
+
+        .message.bot .message-content {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border-radius: 20px 20px 20px 5px;
+        }
+
+        .message-avatar {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #FF4D2E, #FF9068);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 0.8rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .message-content ul {
+            margin: 0.5rem 0;
+            padding-left: 1.2rem;
+        }
+
+        .message-content li {
+            margin: 0.2rem 0;
+        }
+
+        .chatbot-input-container {
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .quick-replies {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .quick-reply {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--text-primary);
+        }
+
+        .quick-reply:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .chatbot-input-wrapper {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chatbot-input {
+            flex: 1;
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        .chatbot-input:focus {
+            border-color: var(--primary);
+        }
+
+        .chatbot-send {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #FF4D2E, #FF9068);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .chatbot-send:hover {
+            transform: scale(1.05);
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 0.3rem;
+            padding: 0.5rem;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.4;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .chatbot-container {
+                width: 320px;
+                height: 500px;
+            }
+            
+            .quick-replies {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+        }
+
+        /* YouTube Video Card Styles */
+        .youtube-video-card {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .youtube-video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .nutrition-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .nutrition-item {
+            text-align: center;
+            padding: 0.5rem;
+            background: var(--bg-primary);
+            border-radius: 10px;
+        }
+
+        .nutrition-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .nutrition-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <div class="theme-toggle">
+        <button class="theme-toggle-btn" id="themeToggle" aria-label="Toggle theme">
+            <i class="fas fa-moon"></i>
+        </button>
+    </div>
+
+    <!-- Mobile Menu Button -->
+    <div class="mobile-menu-btn" id="mobileMenuBtn" style="display: none; position: fixed; top: 1rem; right: 1rem; z-index: 1001;">
+        <i class="fas fa-bars"></i>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                Smart<span class="highlight">Recipe</span>
+            </div>
+            <div class="nav-links" id="navLinks">
+                <a class="nav-link active" data-page="home">Home</a>
+                <a class="nav-link" data-page="search">Search</a>
+                <a class="nav-link" data-page="ai-generator">AI Generator</a>
+                <a class="nav-link" data-page="add-recipe">Add Recipe</a>
+                <a class="nav-link" data-page="favorites">Favorites</a>
+                <a class="nav-link" data-page="disease">Health Guide</a>
+            </div>
+            <div class="nav-actions">
+                <div id="authButtons">
+                    <button class="btn-outline" id="loginBtn">Login</button>
+                    <button class="btn-primary" id="signupBtn">Sign Up</button>
+                </div>
+                <div id="userMenu" style="display: none;">
+                    <div class="user-menu">
+                        <img id="userAvatar" src="https://ui-avatars.com/api/?background=FF4D2E&color=fff" alt="Avatar" class="user-avatar">
+                        <span id="userName"></span>
+                        <button class="btn-outline" id="logoutBtn">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="app">
+        <div id="pageContent"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" id="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Smart Recipe Generator</h4>
+                <p>AI-powered cooking assistant for healthy, delicious meals.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <a href="#" onclick="loadPage('home')">Home</a>
+                <a href="#" onclick="loadPage('ai-generator')">AI Generator</a>
+                <a href="#" onclick="loadPage('disease')">Health Guide</a>
+                <a href="#" onclick="loadPage('search')">Search Recipes</a>
+            </div>
+            <div class="footer-section">
+                <h4>Health Categories</h4>
+                <a href="#" onclick="searchByDisease('diabetes')">Diabetes Friendly</a>
+                <a href="#" onclick="searchByDisease('high blood pressure')">Low Sodium</a>
+                <a href="#" onclick="searchByDisease('weight loss')">Weight Loss</a>
+                <a href="#" onclick="searchByDisease('heart disease')">Heart Healthy</a>
+            </div>
+            <div class="footer-section">
+                <h4>Follow Us</h4>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Smart Recipe Generator. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('loginModal')">&times;</span>
+            <h2>Welcome Back!</h2>
+            <p style="margin-bottom: 1.5rem;">Login to access personalized recipes</p>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail" required placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" required placeholder="Enter your password">
+                </div>
+                <button type="submit" class="btn-primary btn-block">Login</button>
+                <p style="text-align: center; margin-top: 1rem;">
+                    <a href="#" onclick="forgotPassword()">Forgot password?</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('signupModal')">&times;</span>
+            <h2>Create Account</h2>
+            <p style="margin-bottom: 1.5rem;">Join us for personalized recipe recommendations</p>
+            <form id="signupForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="signupUsername" required placeholder="Choose a username">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="signupEmail" required placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signupPassword" required placeholder="Create a password">
+                </div>
+                <button type="submit" class="btn-primary btn-block">Sign Up</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="recipeModal" class="modal">
+        <div class="modal-content modal-large" id="recipeModalContent"></div>
+    </div>
+
+    <div id="substituteModal" class="modal">
+        <div class="modal-content" id="substituteModalContent"></div>
+    </div>
+
+    <!-- AI Chatbot Widget -->
+    <div id="chatbotWidget" class="chatbot-widget">
+        <div class="chatbot-toggle" id="chatbotToggle">
+            <i class="fas fa-robot"></i>
+            <span class="chatbot-badge">AI</span>
+        </div>
+        
+        <div class="chatbot-container" id="chatbotContainer">
+            <div class="chatbot-header">
+                <div class="chatbot-header-info">
+                    <i class="fas fa-robot"></i>
+                    <div>
+                        <h4>AI Recipe Assistant</h4>
+                        <p>Online • Ready to help</p>
+                    </div>
+                </div>
+                <button class="chatbot-close" id="chatbotClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="message bot">
+                    <div class="message-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="message-content">
+                        <p>👋 Hi! I'm your AI Recipe Assistant!</p>
+                        <p>I can help you with:</p>
+                        <ul>
+                            <li>📝 Recipe suggestions based on ingredients</li>
+                            <li>🥗 Healthy alternatives and substitutions</li>
+                            <li>🍳 Cooking tips and techniques</li>
+                            <li>🏥 Disease-friendly meal ideas</li>
+                            <li>📊 Nutrition information</li>
+                        </ul>
+                        <p>What would you like to cook today? 🍽️</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chatbot-input-container">
+                <div class="quick-replies" id="quickReplies">
+                    <button class="quick-reply" data-msg="I want recipe suggestions">🍽️ Recipe Ideas</button>
+                    <button class="quick-reply" data-msg="What can I substitute for sugar?">🔄 Substitutions</button>
+                    <button class="quick-reply" data-msg="Diabetes friendly recipes">🏥 Diabetes Meals</button>
+                    <button class="quick-reply" data-msg="Weight loss recipes">⚖️ Weight Loss</button>
+                    <button class="quick-reply" data-msg="Quick cooking tips">👨‍🍳 Cooking Tips</button>
+                </div>
+                <div class="chatbot-input-wrapper">
+                    <input type="text" id="chatbotInput" placeholder="Ask me anything about food, recipes, or nutrition..." class="chatbot-input">
+                    <button id="chatbotSend" class="chatbot-send">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // CONFIGURATION
+        // ============================================
+        const API_URL = 'http://localhost:5000/api';
+        let currentUser = null;
+        let authToken = localStorage.getItem('token');
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            initEventListeners();
+            checkAuth();
+            loadPage('home');
+            initChatbot();
+        });
+
+        // Theme Management
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = document.querySelector('#themeToggle i');
+            if (icon) {
+                icon.className = theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+            }
+        }
+
+        // Authentication
+        async function checkAuth() {
+            if (authToken) {
+                try {
+                    const response = await fetch(`${API_URL}/auth/me`, {
+                        headers: { 'Authorization': `Bearer ${authToken}` }
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        currentUser = data.user;
+                        document.getElementById('authButtons').style.display = 'none';
+                        document.getElementById('userMenu').style.display = 'flex';
+                        document.getElementById('userName').textContent = currentUser.username;
+                    } else {
+                        logout();
+                    }
+                } catch (error) {
+                    logout();
+                }
+            }
+        }
+
+        async function login(email, password) {
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    authToken = data.token;
+                    localStorage.setItem('token', authToken);
+                    currentUser = data.user;
+                    document.getElementById('authButtons').style.display = 'none';
+                    document.getElementById('userMenu').style.display = 'flex';
+                    document.getElementById('userName').textContent = currentUser.username;
+                    closeModal('loginModal');
+                    showToast('Login successful! Welcome back!', 'success');
+                    loadPage('home');
+                } else {
+                    showToast(data.message || 'Login failed', 'error');
+                }
+            } catch (error) {
+                showToast('Network error. Make sure backend is running.', 'error');
+            }
+        }
+
+        async function signup(username, email, password) {
+            try {
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    authToken = data.token;
+                    localStorage.setItem('token', authToken);
+                    currentUser = data.user;
+                    document.getElementById('authButtons').style.display = 'none';
+                    document.getElementById('userMenu').style.display = 'flex';
+                    document.getElementById('userName').textContent = currentUser.username;
+                    closeModal('signupModal');
+                    showToast('Account created successfully!', 'success');
+                    loadPage('home');
+                } else {
+                    showToast(data.message || 'Signup failed', 'error');
+                }
+            } catch (error) {
+                showToast('Network error', 'error');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            authToken = null;
+            currentUser = null;
+            document.getElementById('authButtons').style.display = 'flex';
+            document.getElementById('userMenu').style.display = 'none';
+            showToast('Logged out successfully', 'success');
+            loadPage('home');
+        }
+
+        function forgotPassword() {
+            showToast('Password reset link sent to your email!', 'success');
+        }
+
+        // ============================================
+        // PAGE LOADING
+        // ============================================
+        async function loadPage(page) {
+            const content = document.getElementById('pageContent');
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if (link.dataset.page === page) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+
+            switch(page) {
+                case 'home':
+                    await loadHomePage(content);
+                    break;
+                case 'search':
+                    await loadSearchPage(content);
+                    break;
+                case 'ai-generator':
+                    await loadAIGeneratorPage(content);
+                    break;
+                case 'add-recipe':
+                    await loadAddRecipePage(content);
+                    break;
+                case 'favorites':
+                    await loadFavoritesPage(content);
+                    break;
+                case 'disease':
+                    await loadDiseasePage(content);
+                    break;
+                default:
+                    await loadHomePage(content);
+            }
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================================
+        // HOME PAGE
+        // ============================================
+        async function loadHomePage(container) {
+            container.innerHTML = `
+                <section class="hero">
+                    <div class="hero-content">
+                        <h1>Discover Delicious Recipes<br>Powered by AI</h1>
+                        <p>Generate personalized recipes based on your ingredients, diet, and health goals</p>
+                        <div class="search-bar-container" style="display: flex; gap: 1rem; max-width: 600px; margin: 0 auto;">
+                            <input type="text" id="homeSearch" class="search-input" style="flex: 1; padding: 1rem; border: none; border-radius: 50px;" placeholder="Search for recipes...">
+                            <button class="btn-primary" onclick="searchFromHome()">Search</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2 class="section-title">🍳 Browse by Category</h2>
+                    <div class="categories-grid" id="categoriesGrid"></div>
+                </section>
+
+                <section class="section" style="background: var(--bg-secondary);">
+                    <h2 class="section-title">🔥 Trending Recipes</h2>
+                    <div class="recipes-grid" id="trendingRecipes"></div>
+                </section>
+
+                <section class="section">
+                    <h2 class="section-title">🏥 Disease-Friendly Recipes</h2>
+                    <div class="disease-grid" id="diseaseGrid"></div>
+                </section>
+
+                <section class="section" style="background: var(--bg-secondary);">
+                    <h2 class="section-title">🥗 Healthy & Nutritious</h2>
+                    <div class="recipes-grid" id="healthyRecipes"></div>
+                </section>
+            `;
+
+            loadCategories();
+            loadTrendingRecipes();
+            loadDiseaseCategories();
+            loadHealthyRecipes();
+            
+            document.getElementById('homeSearch')?.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') searchFromHome();
+            });
+        }
+
+        function loadCategories() {
+            const categories = [
+                { name: 'Vegetarian', icon: 'fas fa-leaf', diet: 'vegetarian' },
+                { name: 'Vegan', icon: 'fas fa-seedling', diet: 'vegan' },
+                { name: 'Keto', icon: 'fas fa-egg', diet: 'keto' },
+                { name: 'High Protein', icon: 'fas fa-dumbbell', diet: 'high protein' },
+                { name: 'Low Carb', icon: 'fas fa-bread-slice', diet: 'low carb' },
+                { name: 'Gluten Free', icon: 'fas fa-wheat-alt', diet: 'gluten free' }
+            ];
+            
+            const container = document.getElementById('categoriesGrid');
+            if (container) {
+                container.innerHTML = categories.map(cat => `
+                    <div class="category-card" onclick="searchByCategory('${cat.diet}')">
+                        <i class="${cat.icon}"></i>
+                        <h4>${cat.name}</h4>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function loadDiseaseCategories() {
+            const diseases = [
+                { name: 'Diabetes', icon: 'fas fa-tint', disease: 'diabetes' },
+                { name: 'High BP', icon: 'fas fa-heartbeat', disease: 'high blood pressure' },
+                { name: 'Weight Loss', icon: 'fas fa-weight-scale', disease: 'weight loss' },
+                { name: 'Heart Disease', icon: 'fas fa-heart', disease: 'heart disease' },
+                { name: 'PCOS', icon: 'fas fa-female', disease: 'pcos' },
+                { name: 'High Protein', icon: 'fas fa-egg', disease: 'high protein' }
+            ];
+            
+            const container = document.getElementById('diseaseGrid');
+            if (container) {
+                container.innerHTML = diseases.map(d => `
+                    <div class="disease-card" onclick="searchByDisease('${d.disease}')">
+                        <i class="${d.icon}"></i>
+                        <h4>${d.name}</h4>
+                        <small>Friendly</small>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function loadTrendingRecipes() {
+            try {
+                const response = await fetch(`${API_URL}/recipes`);
+                const data = await response.json();
+                if (data.success) {
+                    displayRecipes(data.recipes.slice(0, 4), 'trendingRecipes');
+                }
+            } catch (error) {
+                document.getElementById('trendingRecipes').innerHTML = '<div style="text-align: center;">Error loading recipes</div>';
+            }
+        }
+
+        async function loadHealthyRecipes() {
+            try {
+                const response = await fetch(`${API_URL}/recipes`);
+                const data = await response.json();
+                if (data.success) {
+                    displayRecipes(data.recipes.slice(4, 8), 'healthyRecipes');
+                }
+            } catch (error) {
+                document.getElementById('healthyRecipes').innerHTML = '<div style="text-align: center;">Error loading recipes</div>';
+            }
+        }
+
+        // ============================================
+        // SEARCH PAGE
+        // ============================================
+        async function loadSearchPage(container) {
+            container.innerHTML = `
+                <div class="section">
+                    <h2 class="section-title">🔍 Find Your Perfect Recipe</h2>
+                    
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <label>Search by name or ingredient</label>
+                            <input type="text" id="searchQuery" placeholder="e.g., chicken, pasta, salad...">
+                        </div>
+                        <div class="filter-group">
+                            <label>Diet Type</label>
+                            <select id="dietFilter">
+                                <option value="">All Diets</option>
+                                <option value="vegetarian">Vegetarian</option>
+                                <option value="vegan">Vegan</option>
+                                <option value="keto">Keto</option>
+                                <option value="high protein">High Protein</option>
+                                <option value="low carb">Low Carb</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Max Cooking Time (min)</label>
+                            <input type="number" id="maxTimeFilter" placeholder="e.g., 30">
+                        </div>
+                        <div class="filter-group">
+                            <label>Max Calories</label>
+                            <input type="number" id="caloriesFilter" placeholder="e.g., 500">
+                        </div>
+                        <div class="filter-group">
+                            <button class="btn-primary" onclick="performSearch()" style="width: 100%;">Search</button>
+                        </div>
+                    </div>
+                    
+                    <div id="searchResults" class="recipes-grid"></div>
+                </div>
+            `;
+            
+            document.getElementById('searchQuery')?.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') performSearch();
+            });
+        }
+
+        async function performSearch() {
+            const query = document.getElementById('searchQuery')?.value;
+            const diet = document.getElementById('dietFilter')?.value;
+            const maxTime = document.getElementById('maxTimeFilter')?.value;
+            const maxCalories = document.getElementById('caloriesFilter')?.value;
+            
+            let url = `${API_URL}/recipes/search?`;
+            if (query) url += `q=${encodeURIComponent(query)}&`;
+            if (diet) url += `diet=${diet}&`;
+            if (maxTime) url += `maxTime=${maxTime}&`;
+            if (maxCalories) url += `maxCalories=${maxCalories}&`;
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                if (data.success) {
+                    displayRecipes(data.recipes, 'searchResults');
+                    if (data.recipes.length === 0) {
+                        document.getElementById('searchResults').innerHTML = '<div style="text-align: center; padding: 3rem;">No recipes found. Try different search terms!</div>';
+                    }
+                }
+            } catch (error) {
+                showToast('Search failed', 'error');
+            }
+        }
+
+        // ============================================
+        // AI GENERATOR PAGE
+        // ============================================
+        async function loadAIGeneratorPage(container) {
+            if (!currentUser) {
+                container.innerHTML = `
+                    <div class="section" style="text-align: center; padding: 4rem;">
+                        <i class="fas fa-robot" style="font-size: 4rem; color: var(--primary);"></i>
+                        <h2 style="margin: 1rem 0;">Please Login to Use AI Generator</h2>
+                        <p>Get personalized recipe suggestions based on your ingredients and health goals</p>
+                        <button class="btn-primary" onclick="showLoginModal()" style="margin-top: 1rem;">Login</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="section">
+                    <div class="ai-container">
+                        <h2 style="margin-bottom: 0.5rem;">🤖 AI Smart Recipe Generator</h2>
+                        <p style="color: var(--text-secondary); margin-bottom: 2rem;">Enter your available ingredients and get AI-powered recipe suggestions</p>
+                        
+                        <form id="aiGenerateForm">
+                            <div class="form-group">
+                                <label><i class="fas fa-carrot"></i> Ingredients You Have</label>
+                                <textarea id="ingredients" rows="3" placeholder="e.g., chicken breast, rice, tomatoes, onion, garlic, olive oil"></textarea>
+                                <small>Separate ingredients with commas</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label><i class="fas fa-apple-alt"></i> Diet Preference</label>
+                                <select id="diet">
+                                    <option value="">Any Diet</option>
+                                    <option value="vegetarian">Vegetarian</option>
+                                    <option value="vegan">Vegan</option>
+                                    <option value="keto">Keto</option>
+                                    <option value="high protein">High Protein</option>
+                                    <option value="low carb">Low Carb</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label><i class="fas fa-heartbeat"></i> Health Condition / Goal</label>
+                                <select id="disease">
+                                    <option value="">None</option>
+                                    <option value="diabetes">Diabetes Friendly</option>
+                                    <option value="high blood pressure">Low Sodium / High BP</option>
+                                    <option value="weight loss">Weight Loss</option>
+                                    <option value="weight gain">Weight Gain</option>
+                                    <option value="heart disease">Heart Healthy</option>
+                                    <option value="pcos">PCOS Friendly</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div class="form-group">
+                                    <label><i class="fas fa-fire"></i> Max Calories</label>
+                                    <input type="number" id="maxCalories" placeholder="e.g., 500">
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-clock"></i> Max Cooking Time (min)</label>
+                                    <input type="number" id="maxTime" placeholder="e.g., 30">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label><i class="fas fa-dumbbell"></i> Fitness Goal</label>
+                                <select id="fitnessGoal">
+                                    <option value="">None</option>
+                                    <option value="muscle gain">Muscle Gain</option>
+                                    <option value="fat loss">Fat Loss</option>
+                                    <option value="maintenance">Maintenance</option>
+                                    <option value="endurance">Endurance</option>
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="btn-primary btn-block">✨ Generate Smart Recipes</button>
+                        </form>
+                        
+                        <div id="generatedRecipes" style="margin-top: 2rem;"></div>
+                        <div id="substituteSuggestion" style="margin-top: 2rem;"></div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('aiGenerateForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await generateAIRecipes();
+            });
+        }
+
+        async function generateAIRecipes() {
+            const ingredients = document.getElementById('ingredients').value;
+            const diet = document.getElementById('diet').value;
+            const disease = document.getElementById('disease').value;
+            const maxCalories = document.getElementById('maxCalories').value;
+            const maxTime = document.getElementById('maxTime').value;
+            const fitnessGoal = document.getElementById('fitnessGoal').value;
+            
+            const resultsDiv = document.getElementById('generatedRecipes');
+            resultsDiv.innerHTML = '<div style="text-align: center; padding: 2rem;"><i class="fas fa-spinner fa-spin"></i> Generating recipes...</div>';
+            
+            try {
+                const response = await fetch(`${API_URL}/ai/generate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        ingredients: ingredients.split(',').map(i => i.trim()),
+                        diet,
+                        disease,
+                        maxCalories: parseInt(maxCalories) || null,
+                        maxTime: parseInt(maxTime) || null,
+                        fitnessGoal
+                    })
+                });
+                const data = await response.json();
+                
+                if (data.success && data.recipes) {
+                    resultsDiv.innerHTML = `
+                        <h3 style="margin-bottom: 1rem;">✨ AI Generated Recipes (${data.recipes.length})</h3>
+                        <div class="recipes-grid">
+                            ${data.recipes.map((recipe, index) => `
+                                <div class="recipe-card" onclick="showAIGeneratedRecipe(${index})">
+                                    <div class="recipe-card-content">
+                                        <h3 class="recipe-card-title">${recipe.name}</h3>
+                                        <p style="color: var(--text-secondary); margin: 0.5rem 0;">${recipe.description}</p>
+                                        <div class="recipe-card-meta">
+                                            <span><i class="fas fa-clock"></i> ${recipe.cookingTime || 25} min</span>
+                                            <span><i class="fas fa-fire"></i> ${recipe.calories || 400} cal</span>
+                                            ${recipe.protein ? `<span><i class="fas fa-dumbbell"></i> ${recipe.protein}g protein</span>` : ''}
+                                        </div>
+                                        ${recipe.matchedIngredients ? `<div><small>✓ Matched: ${recipe.matchedIngredients.slice(0,3).join(', ')}</small></div>` : ''}
+                                        ${recipe.suggestedAdditions ? `<div><small><i class="fas fa-lightbulb"></i> Add: ${recipe.suggestedAdditions.slice(0,3).join(', ')}</small></div>` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    
+                    if (ingredients) {
+                        showSubstituteSuggestions(ingredients.split(',')[0].trim());
+                    }
+                } else {
+                    resultsDiv.innerHTML = '<div style="text-align: center; padding: 2rem;">No recipes generated. Try different ingredients!</div>';
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--danger);">Error generating recipes. Please try again.</div>';
+                showToast('Error generating recipes', 'error');
+            }
+        }
+
+        async function showSubstituteSuggestions(ingredient) {
+            try {
+                const response = await fetch(`${API_URL}/ai/substitute`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ ingredient })
+                });
+                const data = await response.json();
+                if (data.success && data.substitutes) {
+                    document.getElementById('substituteSuggestion').innerHTML = `
+                        <div style="background: var(--bg-secondary); padding: 1.5rem; border-radius: 20px; margin-top: 1rem;">
+                            <h4><i class="fas fa-exchange-alt"></i> Ingredient Substitution Suggestion</h4>
+                            <p>Instead of <strong>${data.originalIngredient}</strong>, try:</p>
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+                                ${data.substitutes.map(sub => `
+                                    <span class="ingredient-tag">${sub.name}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error fetching substitutes');
+            }
+        }
+
+        // ============================================
+        // ADD RECIPE PAGE
+        // ============================================
+        async function loadAddRecipePage(container) {
+            if (!currentUser) {
+                container.innerHTML = `
+                    <div class="section" style="text-align: center; padding: 4rem;">
+                        <i class="fas fa-plus-circle" style="font-size: 4rem; color: var(--primary);"></i>
+                        <h2 style="margin: 1rem 0;">Please Login to Add Recipes</h2>
+                        <button class="btn-primary" onclick="showLoginModal()">Login</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="section">
+                    <div class="ai-container">
+                        <h2>📝 Share Your Recipe</h2>
+                        <p>Help others discover your delicious creations</p>
+                        
+                        <form id="addRecipeForm">
+                            <div class="form-group">
+                                <label>Recipe Title</label>
+                                <input type="text" id="recipeTitle" required placeholder="e.g., Creamy Garlic Pasta">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea id="recipeDescription" rows="2" placeholder="Brief description of your recipe"></textarea>
+                            </div>
+                            
+                            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div class="form-group">
+                                    <label>Cooking Time (minutes)</label>
+                                    <input type="number" id="cookingTime" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Servings</label>
+                                    <input type="number" id="servings" value="2">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                                <div class="form-group">
+                                    <label>Calories</label>
+                                    <input type="number" id="calories">
+                                </div>
+                                <div class="form-group">
+                                    <label>Protein (g)</label>
+                                    <input type="number" id="protein" step="0.1">
+                                </div>
+                                <div class="form-group">
+                                    <label>Carbs (g)</label>
+                                    <input type="number" id="carbs" step="0.1">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Ingredients (one per line)</label>
+                                <textarea id="recipeIngredients" rows="4" placeholder="200g chicken breast&#10;1 cup rice&#10;2 cloves garlic"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Instructions (one per line)</label>
+                                <textarea id="recipeSteps" rows="4" placeholder="1. Marinate chicken&#10;2. Cook rice&#10;3. Combine and serve"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Diet Category</label>
+                                <select id="dietType">
+                                    <option value="regular">Regular</option>
+                                    <option value="vegetarian">Vegetarian</option>
+                                    <option value="vegan">Vegan</option>
+                                    <option value="keto">Keto</option>
+                                    <option value="high protein">High Protein</option>
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="btn-primary btn-block">Publish Recipe</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('addRecipeForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await submitRecipe();
+            });
+        }
+
+        async function submitRecipe() {
+            const recipeData = {
+                title: document.getElementById('recipeTitle').value,
+                description: document.getElementById('recipeDescription').value,
+                cooking_time: parseInt(document.getElementById('cookingTime').value),
+                servings: parseInt(document.getElementById('servings').value),
+                calories: parseInt(document.getElementById('calories').value) || null,
+                protein: parseFloat(document.getElementById('protein').value) || null,
+                carbs: parseFloat(document.getElementById('carbs').value) || null,
+                diet_type: document.getElementById('dietType').value,
+                ingredients: document.getElementById('recipeIngredients').value.split('\n').filter(i => i.trim()),
+                steps: document.getElementById('recipeSteps').value.split('\n').filter(s => s.trim())
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/recipes`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(recipeData)
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showToast('Recipe published successfully!', 'success');
+                    loadPage('home');
+                } else {
+                    showToast('Error publishing recipe', 'error');
+                }
+            } catch (error) {
+                showToast('Network error', 'error');
+            }
+        }
+
+        // ============================================
+        // FAVORITES PAGE
+        // ============================================
+        async function loadFavoritesPage(container) {
+            if (!currentUser) {
+                container.innerHTML = `
+                    <div class="section" style="text-align: center; padding: 4rem;">
+                        <i class="fas fa-heart" style="font-size: 4rem; color: #ccc;"></i>
+                        <h2 style="margin: 1rem 0;">Login to See Your Favorites</h2>
+                        <button class="btn-primary" onclick="showLoginModal()">Login</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/recipes/favorites`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const data = await response.json();
+                container.innerHTML = `
+                    <div class="section">
+                        <h2 class="section-title">❤️ Your Favorite Recipes</h2>
+                        <div class="recipes-grid" id="favoritesGrid">
+                            ${data.recipes && data.recipes.length ? displayRecipesHTML(data.recipes) : '<div style="text-align: center; padding: 3rem;">No favorites yet. Start exploring and save recipes you love!</div>'}
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                container.innerHTML = '<div class="section"><div style="text-align: center;">Error loading favorites</div></div>';
+            }
+        }
+
+        // ============================================
+        // DISEASE GUIDE PAGE
+        // ============================================
+        async function loadDiseasePage(container) {
+            const diseases = [
+                { name: 'Diabetes', icon: 'fa-tint', color: '#FF6B35', tips: 'Avoid sugar, white rice, processed foods. Prefer whole grains, leafy greens, lean protein.' },
+                { name: 'High Blood Pressure', icon: 'fa-heartbeat', color: '#E74C3C', tips: 'Reduce sodium, avoid processed foods. Eat potassium-rich foods like bananas, spinach.' },
+                { name: 'Weight Loss', icon: 'fa-weight-scale', color: '#2ECC71', tips: 'Control portions, eat protein with every meal, drink water before meals.' },
+                { name: 'Heart Disease', icon: 'fa-heart', color: '#E74C3C', tips: 'Choose healthy fats, eat more fiber, limit cholesterol intake.' },
+                { name: 'PCOS', icon: 'fa-female', color: '#9B59B6', tips: 'Balance blood sugar, include protein, choose low-glycemic carbs.' },
+                { name: 'High Protein Diet', icon: 'fa-egg', color: '#3498DB', tips: 'Include lean meats, eggs, legumes, and protein supplements if needed.' }
+            ];
+            
+            container.innerHTML = `
+                <div class="section">
+                    <h2 class="section-title">🏥 Health-Based Recipe Recommendations</h2>
+                    <p style="text-align: center; margin-bottom: 2rem;">Personalized recipes based on your health conditions and dietary needs</p>
+                    
+                    <div class="disease-grid" style="max-width: 1200px; margin: 0 auto;">
+                        ${diseases.map(d => `
+                            <div class="disease-card" onclick="searchByDisease('${d.name.toLowerCase()}')" style="border-left-color: ${d.color};">
+                                <i class="fas ${d.icon}" style="font-size: 2rem; color: ${d.color};"></i>
+                                <h4 style="margin: 0.5rem 0;">${d.name}</h4>
+                                <small>Click to see recipes</small>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div style="margin-top: 3rem;">
+                        <h3 style="text-align: center; margin-bottom: 1rem;">📋 General Health Tips</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; max-width: 1000px; margin: 0 auto;">
+                            ${diseases.map(d => `
+                                <div style="background: var(--card-bg); padding: 1rem; border-radius: 15px; border-left: 3px solid ${d.color};">
+                                    <strong style="color: ${d.color};">${d.name}</strong>
+                                    <p style="margin-top: 0.5rem; font-size: 0.9rem;">${d.tips}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // HELPER FUNCTIONS
+        // ============================================
+        function displayRecipes(recipes, containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            if (!recipes || recipes.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 2rem;">No recipes found</div>';
+                return;
+            }
+            
+            container.innerHTML = recipes.map(recipe => `
+                <div class="recipe-card" onclick="viewRecipe(${recipe.id})">
+                    <img src="${recipe.image_url || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c'}" class="recipe-card-image" alt="${recipe.title}">
+                    <div class="recipe-card-content">
+                        <h3 class="recipe-card-title">${recipe.title}</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.5rem;">${recipe.description?.substring(0, 100)}...</p>
+                        <div class="recipe-card-meta">
+                            <span><i class="fas fa-clock"></i> ${recipe.cooking_time} min</span>
+                            <span><i class="fas fa-fire"></i> ${recipe.calories || 'N/A'} cal</span>
+                        </div>
+                        <div class="rating">
+                            ${generateStars(recipe.rating || 4.5)}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayRecipesHTML(recipes) {
+            return recipes.map(recipe => `
+                <div class="recipe-card" onclick="viewRecipe(${recipe.id})">
+                    <img src="${recipe.image_url || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c'}" class="recipe-card-image">
+                    <div class="recipe-card-content">
+                        <h3>${recipe.title}</h3>
+                        <div class="recipe-card-meta">
+                            <span><i class="fas fa-clock"></i> ${recipe.cooking_time} min</span>
+                            <span><i class="fas fa-fire"></i> ${recipe.calories} cal</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function generateStars(rating) {
+            rating = rating || 0;
+            let stars = '';
+            for (let i = 0; i < 5; i++) {
+                stars += i < Math.floor(rating) ? '<i class="fas fa-star"></i>' : '<i class="far fa-star"></i>';
+            }
+            return stars;
+        }
+
+        // ============================================
+        // ENHANCED VIEW RECIPE WITH YOUTUBE VIDEOS
+        // ============================================
+        async function viewRecipe(id) {
+            try {
+                // Show loading state
+                const modalContent = document.getElementById('recipeModalContent');
+                modalContent.innerHTML = `
+                    <span class="close" onclick="closeModal('recipeModal')">&times;</span>
+                    <div style="text-align: center; padding: 3rem;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 2rem;"></i>
+                        <p style="margin-top: 1rem;">Loading recipe details...</p>
+                    </div>
+                `;
+                openModal('recipeModal');
+                
+                const response = await fetch(`${API_URL}/recipes/${id}`);
+                const data = await response.json();
+                
+                if (data.success && data.recipe) {
+                    const recipe = data.recipe;
+                    
+                    modalContent.innerHTML = `
+                        <span class="close" onclick="closeModal('recipeModal')">&times;</span>
+                        
+                        <div style="max-height: 80vh; overflow-y: auto; padding-right: 0.5rem;">
+                            <!-- Recipe Title -->
+                            <h2 style="color: var(--primary); margin-bottom: 0.5rem;">${recipe.title}</h2>
+                            
+                            <!-- Recipe Image -->
+                            <img src="${recipe.image_url || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c'}" 
+                                 style="width: 100%; border-radius: 20px; margin: 1rem 0; height: 250px; object-fit: cover;">
+                            
+                            <!-- Description -->
+                            <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 1rem;">${recipe.description || 'A delicious and healthy recipe'}</p>
+                            
+                            <!-- Quick Info Tags -->
+                            <div style="display: flex; gap: 0.8rem; margin: 1rem 0; flex-wrap: wrap;">
+                                <span style="background: var(--gradient-1); color: white; padding: 0.4rem 1rem; border-radius: 25px; font-size: 0.85rem;">
+                                    <i class="fas fa-clock"></i> ${recipe.cooking_time} min
+                                </span>
+                                <span style="background: var(--gradient-1); color: white; padding: 0.4rem 1rem; border-radius: 25px; font-size: 0.85rem;">
+                                    <i class="fas fa-fire"></i> ${recipe.calories || 'N/A'} cal
+                                </span>
+                                <span style="background: var(--gradient-1); color: white; padding: 0.4rem 1rem; border-radius: 25px; font-size: 0.85rem;">
+                                    <i class="fas fa-signal"></i> ${recipe.difficulty || 'Easy'}
+                                </span>
+                                <span style="background: var(--gradient-1); color: white; padding: 0.4rem 1rem; border-radius: 25px; font-size: 0.85rem;">
+                                    <i class="fas fa-users"></i> ${recipe.servings || 2} servings
+                                </span>
+                            </div>
+                            
+                            <!-- Nutrition Facts -->
+                            ${recipe.protein || recipe.carbs || recipe.fat ? `
+                                <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 15px; margin: 1rem 0;">
+                                    <h4 style="margin-bottom: 0.8rem;">📊 Nutrition Facts (per serving)</h4>
+                                    <div class="nutrition-grid">
+                                        ${recipe.protein ? `<div class="nutrition-item"><div class="nutrition-value">${recipe.protein}g</div><div class="nutrition-label">Protein</div></div>` : ''}
+                                        ${recipe.carbs ? `<div class="nutrition-item"><div class="nutrition-value">${recipe.carbs}g</div><div class="nutrition-label">Carbs</div></div>` : ''}
+                                        ${recipe.fat ? `<div class="nutrition-item"><div class="nutrition-value">${recipe.fat}g</div><div class="nutrition-label">Fat</div></div>` : ''}
+                                        ${recipe.fiber ? `<div class="nutrition-item"><div class="nutrition-value">${recipe.fiber}g</div><div class="nutrition-label">Fiber</div></div>` : ''}
+                                        ${recipe.sugar ? `<div class="nutrition-item"><div class="nutrition-value">${recipe.sugar}g</div><div class="nutrition-label">Sugar</div></div>` : ''}
+                                    </div>
+                                </div>
+                            ` : ''}
+                            
+                            <!-- Ingredients -->
+                            <h3 style="margin-top: 1rem;">🥗 Ingredients</h3>
+                            <ul style="margin-left: 1.5rem; margin-bottom: 1rem;">
+                                ${(recipe.ingredients || []).map(ing => `<li style="margin: 0.5rem 0;">${ing.quantity || ''} ${ing.unit || ''} ${ing.name}</li>`).join('') || '<li>Ingredients not specified</li>'}
+                            </ul>
+                            
+                            <!-- Instructions -->
+                            <h3>📖 Instructions</h3>
+                            <ol style="margin-left: 1.5rem; margin-bottom: 1rem;">
+                                ${(recipe.steps || []).map(step => `<li style="margin: 0.5rem 0;">${step}</li>`).join('') || '<li>Instructions not specified</li>'}
+                            </ol>
+                            
+                            <!-- Disease Compatibility -->
+                            ${recipe.disease_compatible && recipe.disease_compatible.length ? `
+                                <h3>✅ Suitable For</h3>
+                                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                                    ${recipe.disease_compatible.map(d => `<span style="background: var(--success); color: white; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem;">${d}</span>`).join('')}
+                                </div>
+                            ` : ''}
+                            
+                            <!-- YouTube Videos Section -->
+                            <div id="youtubeVideosSection" style="margin: 1.5rem 0;">
+                                <div style="text-align: center; padding: 1rem;">
+                                    <i class="fas fa-spinner fa-spin"></i> Loading cooking videos...
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; margin-bottom: 1rem;">
+                                <button class="btn-primary" onclick="addToFavorites(${recipe.id})">
+                                    <i class="fas fa-heart"></i> Save to Favorites
+                                </button>
+                                <button class="btn-outline" onclick="closeModal('recipeModal')">
+                                    <i class="fas fa-times"></i> Close
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Fetch YouTube videos for this recipe
+                    await fetchYouTubeVideos(recipe.title);
+                } else {
+                    modalContent.innerHTML = `
+                        <span class="close" onclick="closeModal('recipeModal')">&times;</span>
+                        <div style="text-align: center; padding: 2rem;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--danger);"></i>
+                            <h3 style="margin: 1rem 0;">Recipe not found</h3>
+                            <button class="btn-primary" onclick="closeModal('recipeModal')">Close</button>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('View recipe error:', error);
+                showToast('Error loading recipe', 'error');
+                closeModal('recipeModal');
+            }
+        }
+
+        // ============================================
+        // FETCH YOUTUBE VIDEOS FUNCTION
+        // ============================================
+        async function fetchYouTubeVideos(recipeTitle) {
+            const videosSection = document.getElementById('youtubeVideosSection');
+            if (!videosSection) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/youtube/search?query=${encodeURIComponent(recipeTitle)}&maxResults=4`);
+                const data = await response.json();
+                
+                if (data.success && data.videos && data.videos.length > 0) {
+                    videosSection.innerHTML = `
+                        <h3 style="margin-bottom: 1rem;">
+                            <i class="fab fa-youtube" style="color: #FF0000;"></i> 
+                            🎥 Watch & Learn - Related Tutorials
+                        </h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+                            ${data.videos.map(video => `
+                                <div class="youtube-video-card" onclick="window.open('${video.url}', '_blank')">
+                                    <img src="${video.thumbnail}" style="width: 100%; height: 160px; object-fit: cover;" 
+                                         onerror="this.src='https://placehold.co/400x200?text=No+Preview'">
+                                    <div style="padding: 0.8rem;">
+                                        <h4 style="font-size: 0.85rem; margin-bottom: 0.3rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                            ${video.title}
+                                        </h4>
+                                        <p style="font-size: 0.7rem; color: var(--text-secondary);">
+                                            <i class="fab fa-youtube"></i> ${video.channelTitle}
+                                        </p>
+                                        <button class="btn-outline" style="margin-top: 0.5rem; padding: 0.3rem 1rem; font-size: 0.75rem;">
+                                            Watch Now <i class="fas fa-external-link-alt"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        ${data.message ? `<p style="text-align: center; margin-top: 1rem; font-size: 0.75rem; color: var(--text-secondary);">${data.message}</p>` : ''}
+                    `;
+                } else {
+                    videosSection.innerHTML = `
+                        <h3 style="margin-bottom: 0.5rem;">
+                            <i class="fab fa-youtube" style="color: #FF0000;"></i> 
+                            🎥 Cooking Videos
+                        </h3>
+                        <div style="background: var(--bg-secondary); padding: 1.5rem; text-align: center; border-radius: 15px;">
+                            <i class="fab fa-youtube" style="font-size: 3rem; color: #FF0000; opacity: 0.5;"></i>
+                            <p style="margin-top: 0.5rem;">No videos found for "${recipeTitle}"</p>
+                            <button class="btn-outline" style="margin-top: 0.5rem;" onclick="window.open('https://www.youtube.com/results?search_query=${encodeURIComponent(recipeTitle + ' recipe')}', '_blank')">
+                                <i class="fab fa-youtube"></i> Search on YouTube
+                            </button>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('YouTube fetch error:', error);
+                videosSection.innerHTML = `
+                    <h3><i class="fab fa-youtube" style="color: #FF0000;"></i> Cooking Videos</h3>
+                    <div style="background: var(--bg-secondary); padding: 1rem; text-align: center; border-radius: 15px;">
+                        <p>Unable to load videos.</p>
+                        <button class="btn-outline" onclick="window.open('https://www.youtube.com/results?search_query=${encodeURIComponent(recipeTitle + ' recipe')}', '_blank')">
+                            Search on YouTube
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function showAIGeneratedRecipe(index) {
+            showToast('Recipe details would appear here. This feature connects to your backend.', 'success');
+        }
+
+        async function addToFavorites(recipeId) {
+            if (!currentUser) {
+                showToast('Please login to save favorites', 'error');
+                showLoginModal();
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/recipes/${recipeId}/favorite`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showToast('Recipe saved to favorites!', 'success');
+                }
+            } catch (error) {
+                showToast('Error saving to favorites', 'error');
+            }
+        }
+
+        function searchByCategory(category) {
+            loadPage('search');
+            setTimeout(() => {
+                document.getElementById('dietFilter').value = category;
+                performSearch();
+            }, 100);
+        }
+
+        function searchByDisease(disease) {
+            loadPage('search');
+            setTimeout(() => {
+                document.getElementById('searchQuery').value = disease;
+                performSearch();
+            }, 100);
+        }
+
+        function searchFromHome() {
+            const query = document.getElementById('homeSearch')?.value;
+            if (query) {
+                loadPage('search');
+                setTimeout(() => {
+                    document.getElementById('searchQuery').value = query;
+                    performSearch();
+                }, 100);
+            }
+        }
+
+        // ============================================
+        // MODAL FUNCTIONS
+        // ============================================
+        function showLoginModal() { openModal('loginModal'); }
+        function showSignupModal() { openModal('signupModal'); }
+        function openModal(id) { document.getElementById(id).style.display = 'block'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i> ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // ============================================
+        // CHATBOT FUNCTIONS
+        // ============================================
+        class RecipeChatbot {
+            constructor() {
+                this.isOpen = false;
+                this.init();
+            }
+
+            init() {
+                const toggle = document.getElementById('chatbotToggle');
+                const close = document.getElementById('chatbotClose');
+                const container = document.getElementById('chatbotContainer');
+                const send = document.getElementById('chatbotSend');
+                const input = document.getElementById('chatbotInput');
+                const quickReplies = document.querySelectorAll('.quick-reply');
+
+                toggle?.addEventListener('click', () => this.toggle());
+                close?.addEventListener('click', () => this.toggle());
+                send?.addEventListener('click', () => this.sendMessage());
+                input?.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.sendMessage();
+                });
+                
+                quickReplies.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const msg = btn.dataset.msg;
+                        if (msg) {
+                            input.value = msg;
+                            this.sendMessage();
+                        }
+                    });
+                });
+            }
+
+            toggle() {
+                this.isOpen = !this.isOpen;
+                const container = document.getElementById('chatbotContainer');
+                if (container) {
+                    container.classList.toggle('open');
+                }
+            }
+
+            async sendMessage() {
+                const input = document.getElementById('chatbotInput');
+                const message = input.value.trim();
+                
+                if (!message) return;
+                
+                this.addMessage(message, 'user');
+                input.value = '';
+                
+                this.showTyping();
+                
+                setTimeout(() => {
+                    this.hideTyping();
+                    const response = this.getAIResponse(message);
+                    this.addMessage(response, 'bot');
+                }, 500);
+            }
+
+            addMessage(text, sender) {
+                const messagesContainer = document.getElementById('chatbotMessages');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}`;
+                
+                if (sender === 'bot') {
+                    messageDiv.innerHTML = `
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <p>${text.replace(/\n/g, '<br>')}</p>
+                        </div>
+                    `;
+                } else {
+                    messageDiv.innerHTML = `
+                        <div class="message-content">
+                            <p>${text}</p>
+                        </div>
+                    `;
+                }
+                
+                messagesContainer.appendChild(messageDiv);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+
+            showTyping() {
+                const messagesContainer = document.getElementById('chatbotMessages');
+                const typingDiv = document.createElement('div');
+                typingDiv.className = 'message bot';
+                typingDiv.id = 'typingIndicator';
+                typingDiv.innerHTML = `
+                    <div class="message-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="message-content">
+                        <div class="typing-indicator">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                `;
+                messagesContainer.appendChild(typingDiv);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+
+            hideTyping() {
+                const typing = document.getElementById('typingIndicator');
+                if (typing) {
+                    typing.remove();
+                }
+            }
+
+            getAIResponse(message) {
+                const msg = message.toLowerCase();
+                
+                if (msg.includes('recipe') || msg.includes('cook') || msg.includes('make')) {
+                    if (msg.includes('chicken')) {
+                        return "🍗 Here are some chicken recipes:\n\n• Grilled Chicken Bowl (25 min, 450 cal)\n• Lemon Herb Chicken (30 min, 380 cal)\n• Chicken Stir Fry (20 min, 420 cal)\n\nWould you like detailed instructions for any of these?";
+                    } else if (msg.includes('pasta')) {
+                        return "🍝 Pasta recipes for you:\n\n• Garlic Shrimp Pasta (20 min)\n• Creamy Mushroom Pasta (25 min)\n• Healthy Veggie Pasta (15 min, 350 cal)\n\nWhich one interests you?";
+                    } else if (msg.includes('vegetarian') || msg.includes('vegan')) {
+                        return "🌱 Plant-based recipes:\n\n• Buddha Bowl (20 min)\n• Lentil Soup (30 min)\n• Quinoa Salad (15 min)\n• Vegan Curry (25 min)\n\nNeed the recipe for any of these?";
+                    } else {
+                        return "I'd love to help you find recipes! Tell me:\n\n• What ingredients you have\n• Any dietary restrictions\n• How much time you have\n\nI'll suggest the perfect recipe for you! 🍳";
+                    }
+                }
+                else if (msg.includes('substitute') || msg.includes('replace') || msg.includes('alternative')) {
+                    if (msg.includes('sugar')) {
+                        return "🔄 Sugar Substitutes:\n• Stevia (0 calories)\n• Honey (natural sweetener)\n• Maple syrup\n• Coconut sugar\n\nFor diabetes, try stevia or monk fruit!";
+                    } else if (msg.includes('milk')) {
+                        return "🥛 Milk Alternatives:\n• Almond milk (lowest calories)\n• Oat milk (creamy)\n• Soy milk (high protein)\n• Coconut milk (rich flavor)";
+                    } else if (msg.includes('egg')) {
+                        return "🥚 Egg Substitutes:\n• Mashed banana (1 egg = 1/4 cup)\n• Applesauce (1 egg = 1/4 cup)\n• Flax egg (1 tbsp flax + 3 tbsp water)\n• Yogurt (1 egg = 1/4 cup)";
+                    } else {
+                        return "I can help with substitutions! Which ingredient would you like to replace? Common ones: sugar, milk, eggs, butter, flour, or rice?";
+                    }
+                }
+                else if (msg.includes('diabetes') || msg.includes('diabetic')) {
+                    return "🏥 Diabetes-Friendly Tips:\n\n✅ Eat: Leafy greens, whole grains, lean proteins, berries\n❌ Avoid: White rice, sugar, soda, processed snacks\n\nNeed a diabetes-friendly recipe?";
+                }
+                else if (msg.includes('weight loss')) {
+                    return "⚖️ Weight Loss Guide:\n\n✅ High protein meals\n✅ Fiber-rich vegetables\n✅ Whole grains\n✅ Drink water before meals\n\nWant a 7-day meal plan?";
+                }
+                else if (msg.includes('heart')) {
+                    return "❤️ Heart-Healthy Tips:\n\n✅ Eat omega-3 fish, olive oil, nuts, berries\n❌ Avoid excess salt, saturated fats, processed foods\n\nTry the Mediterranean diet for best results!";
+                }
+                else if (msg.includes('calories') || msg.includes('nutrition')) {
+                    return "📊 Nutrition Info:\n\n• Light meal: 300-400 cal\n• Regular meal: 400-600 cal\n• High protein: 500-700 cal\n• Keto meal: 400-600 cal\n\nNeed specific nutrition for a recipe?";
+                }
+                else if (msg.includes('tip') || msg.includes('how to')) {
+                    return "👨‍🍳 Cooking Tips:\n\n• Always prep ingredients first (mise en place)\n• Let meat rest after cooking\n• Taste as you go\n• Use fresh herbs for better flavor\n• Don't overcrowd the pan\n\nAny specific technique you'd like to learn?";
+                }
+                else if (msg.includes('hello') || msg.includes('hi') || msg.includes('hey')) {
+                    return "👋 Hello! I'm your AI Recipe Assistant. Ask me about:\n• Recipe suggestions\n• Healthy substitutions\n• Diet advice\n• Cooking tips\n• Nutrition info\n\nWhat would you like to know?";
+                }
+                else if (msg.includes('help')) {
+                    return "🤖 I can help you with:\n\n1. 🍽️ Recipe suggestions\n2. 🔄 Ingredient substitutions\n3. 🏥 Disease-friendly meals\n4. 📊 Nutrition information\n5. 👨‍🍳 Cooking tips\n\nJust tell me what you need!";
+                }
+                else {
+                    return "Thanks for your message! 🤗\n\nI can help you find recipes, suggest substitutions, give cooking tips, and more. What would you like to know about food and cooking today?";
+                }
+            }
+        }
+
+        function initChatbot() {
+            window.chatbot = new RecipeChatbot();
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+        function initEventListeners() {
+            document.getElementById('themeToggle')?.addEventListener('click', toggleTheme);
+            
+            document.getElementById('mobileMenuBtn')?.addEventListener('click', () => {
+                document.getElementById('navLinks').classList.toggle('active');
+            });
+            
+            document.getElementById('loginBtn')?.addEventListener('click', showLoginModal);
+            document.getElementById('signupBtn')?.addEventListener('click', showSignupModal);
+            document.getElementById('logoutBtn')?.addEventListener('click', logout);
+            
+            document.getElementById('loginForm')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                login(document.getElementById('loginEmail').value, document.getElementById('loginPassword').value);
+            });
+            
+            document.getElementById('signupForm')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                signup(document.getElementById('signupUsername').value, document.getElementById('signupEmail').value, document.getElementById('signupPassword').value);
+            });
+            
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const page = link.dataset.page;
+                    loadPage(page);
+                    document.getElementById('navLinks')?.classList.remove('active');
+                });
+            });
+            
+            window.addEventListener('scroll', () => {
+                const navbar = document.getElementById('navbar');
+                if (navbar) {
+                    if (window.scrollY > 50) {
+                        navbar.classList.add('scrolled');
+                    } else {
+                        navbar.classList.remove('scrolled');
+                    }
+                }
+            });
+        }
+
+        // Make functions global
+        window.loadPage = loadPage;
+        window.searchFromHome = searchFromHome;
+        window.performSearch = performSearch;
+        window.viewRecipe = viewRecipe;
+        window.showLoginModal = showLoginModal;
+        window.showSignupModal = showSignupModal;
+        window.closeModal = closeModal;
+        window.login = login;
+        window.signup = signup;
+        window.logout = logout;
+        window.forgotPassword = forgotPassword;
+        window.searchByCategory = searchByCategory;
+        window.searchByDisease = searchByDisease;
+        window.addToFavorites = addToFavorites;
+        window.showAIGeneratedRecipe = showAIGeneratedRecipe;
+        window.fetchYouTubeVideos = fetchYouTubeVideos;
+
+        
+    </script>
+</body>
+</html>
+<script>
+    function changeHeroBackground(imageUrl) {
+        const hero = document.querySelector('.hero');
+        if (hero) {
+            hero.style.backgroundImage = `url('${imageUrl}')`;
+            hero.style.backgroundSize = 'cover';
+            hero.style.backgroundPosition = 'center';
+        }
+    }
+    
+    // Call this function with your new image
+     changeHeroBackground('https://images.unsplash.com/photo-1702742322469-36315505728f?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+</script>   
